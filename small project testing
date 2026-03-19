@@ -1,0 +1,35 @@
+from sentence_transformers import SentenceTransformer
+import faiss
+import numpy as np
+
+
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+
+data = [
+    "Manali 3 days budget trip includes Solang Valley, Mall Road, Hidimba Temple",
+    "Goa 4 days trip includes beaches, nightlife, water sports",
+    "Delhi 2 days trip includes Red Fort, India Gate, Qutub Minar",
+    "Shimla 3 days trip includes Kufri, Mall Road, Jakhoo Temple"
+]
+
+
+embeddings = model.encode(data)
+
+
+dimension = embeddings.shape[1]
+index = faiss.IndexFlatL2(dimension)
+index.add(np.array(embeddings))
+
+
+query = input("Enter your travel plan: ")
+
+
+query_vector = model.encode([query])
+
+k = 2
+distances, indices = index.search(np.array(query_vector), k)
+
+print("\nSuggested Travel Plan:\n")
+for i in indices[0]:
+    print("-", data[i])
